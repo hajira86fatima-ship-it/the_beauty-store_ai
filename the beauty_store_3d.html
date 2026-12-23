@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Beauty Store - AI Assistant</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4eff7;
+      color: #1f1b24;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 16px auto;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.09);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #3d3448;
+      color: #fff;
+      padding: 18px 24px;
+      border-bottom: 3px solid #d4a373;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 26px;
+      color: #e69d5c;
+      letter-spacing: 0.3px;
+    }
+    .top-grid {
+      display: flex;
+      gap: 20px;
+      padding: 20px 24px;
+      background: #faf6fc;
+      border-bottom: 1px solid #e6deee;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .avatar-card {
+      position: relative;
+      width: 240px;
+      background: linear-gradient(180deg, #fcebf2 0%, #efe6fa 100%);
+      border: 1px solid #e0d3ec;
+      border-radius: 16px;
+      padding: 10px;
+      text-align: center;
+      flex-shrink: 0;
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
+    }
+    .avatar-card.speaking {
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.28), 0 12px 26px rgba(91, 33, 182, 0.22);
+      transform: translateY(-2px);
+    }
+    .avatar-card img {
+      width: 218px;
+      height: 218px;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      margin: 0 auto;
+      border-radius: 12px;
+    }
+    .avatar-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #5b21b6;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid #dfd3ec;
+    }
+    .avatar-status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #4c3f5a;
+      font-weight: bold;
+    }
+    .info-box {
+      flex: 1;
+      min-width: 260px;
+      background: #eef1f3;
+      padding: 18px 20px;
+      border-radius: 12px;
+      line-height: 1.75;
+      font-size: 14px;
+    }
+    .info-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      align-items: center;
+    }
+    .wa-btn {
+      display: inline-block;
+      background: #146c36;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .voice-toggle {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid #7c3aed;
+      background: #fff;
+      color: #5b21b6;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .voice-toggle.active {
+      background: #7c3aed;
+      color: #fff;
+    }
+    .chat-box {
+      padding: 18px 24px 22px;
+    }
+    .messages {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .msg {
+      padding: 10px 14px;
+      border-radius: 10px;
+      max-width: 82%;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .msg.bot {
+      background: #e3ecee;
+      align-self: flex-start;
+    }
+    .msg.user {
+      background: #6d28d9;
+      color: #fff;
+      align-self: flex-end;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+    .input-row input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .input-row button {
+      background: #831843;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0 22px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>The Beauty Store</h1>
+    </header>
+
+    <section class="top-grid">
+      <div id="avatar-card" class="avatar-card">
+        <span class="avatar-badge">AI Store Host</span>
+        <img
+          id="host-img"
+          src="host.jpg"
+          alt="The Beauty Store Hijab Host"
+        />
+        <div id="avatar-fallback" style="display:none; padding:64px 12px; color:#5b21b6; font-size:13px;">
+          Image file ko <strong>Documents</strong> folder mein rakhein.
+        </div>
+        <div id="avatar-status" class="avatar-status">Ready — sawaal poochhein</div>
+      </div>
+
+      <div class="info-box">
+        <div><strong>Address:</strong> Chunne Ki Bhatti, Shamsher Gunj, Hyderabad, Telangana</div>
+        <div><strong>Details:</strong> Imitation Jewellery &bull; One Gram Gold &bull; Cosmetics &bull; Attar &bull; Ladies Purses &bull; Gulf Maxi</div>
+        <div><strong>Timing:</strong> 11:30 AM to 12:00 midnight</div>
+        <div><strong>WhatsApp:</strong> +91 79811 79492</div>
+        <div><strong>Email:</strong> Mohdfaisalmohiuddin@gmail.com</div>
+        <div class="info-actions">
+          <a class="wa-btn" href="https://wa.me/917981179492" target="_blank" rel="noopener">WhatsApp par baat karein</a>
+          <button id="voice-btn" class="voice-toggle active" type="button">Voice Reply: ON</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="chat-box">
+      <div id="messages" class="messages">
+        <div class="msg bot">Assalamu Alaikum! Welcome to The Beauty Store. Aap kya dekhna chahengi?</div>
+      </div>
+
+      <div class="chips" id="chips">
+        <button class="chip" type="button">Jewellery hai?</button>
+        <button class="chip" type="button">One gram gold hai?</button>
+        <button class="chip" type="button">Cosmetics hain?</button>
+        <button class="chip" type="button">Attar hai?</button>
+        <button class="chip" type="button">Purses hain?</button>
+        <button class="chip" type="button">Gulf maxi hai?</button>
+        <button class="chip" type="button">Price kya hai?</button>
+        <button class="chip" type="button">Address kahan hai?</button>
+      </div>
+
+      <form id="chat-form" class="input-row">
+        <input id="chat-input" type="text" placeholder="Apna sawaal likhein..." autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    const hostImg = document.getElementById('host-img');
+    const hostFallback = document.getElementById('avatar-fallback');
+    const hostCandidates = ['host.jpg', 'host.jpg.jpeg', 'host.png', 'host.png.jpg', 'host.jpeg'];
+    let candIdx = 0;
+
+    function tryNextHostImage() {
+      if (candIdx >= hostCandidates.length) {
+        hostImg.style.display = 'none';
+        hostFallback.style.display = 'block';
+        return;
+      }
+      hostImg.src = hostCandidates[candIdx++];
+    }
+
+    hostImg.addEventListener('error', tryNextHostImage);
+    tryNextHostImage();
+
+    let voiceEnabled = true;
+    const statusEl = document.getElementById('avatar-status');
+    const voiceBtn = document.getElementById('voice-btn');
+    const avatarCard = document.getElementById('avatar-card');
+
+    voiceBtn.addEventListener('click', () => {
+      voiceEnabled = !voiceEnabled;
+      voiceBtn.textContent = `Voice Reply: ${voiceEnabled ? 'ON' : 'OFF'}`;
+      voiceBtn.classList.toggle('active', voiceEnabled);
+      if (!voiceEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        avatarCard.classList.remove('speaking');
+        statusEl.textContent = 'Ready — sawaal poochhein';
+      }
+    });
+
+    function speakText(text) {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'hi-IN';
+      utter.onstart = () => {
+        avatarCard.classList.add('speaking');
+        statusEl.textContent = 'Speaking... Bol rahi hain';
+      };
+      utter.onend = utter.onerror = () => {
+        avatarCard.classList.remove('speaking');
+        statusEl.textContent = 'Ready — sawaal poochhein';
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    const replies = {
+      jewellery: 'Hamare paas bridal aur daily wear imitation jewellery ka latest collection hai.',
+      gold: 'One gram gold sets, bangles aur chains Chunne Ki Bhatti store par available hain.',
+      cosmetics: 'Lipsticks, foundations, skincare aur makeup essentials available hain.',
+      attar: 'Long-lasting attar aur fragrances ki variety maujood hai.',
+      purses: 'Party aur daily use ke liye stylish ladies purses hain.',
+      maxi: 'Comfortable aur trendy Gulf maxi designs available hain.',
+      price: 'Design aur quality ke hisaab se price alag hota hai. Exact rate ke liye +91 79811 79492 par WhatsApp karein.',
+      address: 'Store Chunne Ki Bhatti, Shamsher Gunj, Hyderabad, Telangana mein hai. Timing 11:30 AM se 12:00 midnight tak hai.'
+    };
+
+    function getReply(q) {
+      const s = q.toLowerCase();
+      if (s.includes('jewellery')) return replies.jewellery;
+      if (s.includes('gold')) return replies.gold;
+      if (s.includes('cosmetic')) return replies.cosmetics;
+      if (s.includes('attar')) return replies.attar;
+      if (s.includes('purse')) return replies.purses;
+      if (s.includes('maxi')) return replies.maxi;
+      if (s.includes('price') || s.includes('rate')) return replies.price;
+      if (s.includes('address') || s.includes('kahan')) return replies.address;
+      return 'The Beauty Store par Jewellery, One Gram Gold, Cosmetics, Attar, Ladies Purses aur Gulf Maxi milte hain. Detail ke liye +91 79811 79492 par WhatsApp karein.';
+    }
+
+    const messagesEl = document.getElementById('messages');
+    const formEl = document.getElementById('chat-form');
+    const inputEl = document.getElementById('chat-input');
+
+    function addMessage(text, who) {
+      const div = document.createElement('div');
+      div.className = `msg ${who}`;
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function ask(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      addMessage(clean, 'user');
+      const reply = getReply(clean);
+      addMessage(reply, 'bot');
+      speakText(reply);
+    }
+
+    document.querySelectorAll('.chip').forEach((btn) => {
+      btn.addEventListener('click', () => ask(btn.textContent));
+    });
+
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      ask(inputEl.value);
+      inputEl.value = '';
+    });
+  </script>
+</body>
+</html>
